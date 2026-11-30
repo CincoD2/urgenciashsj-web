@@ -356,11 +356,20 @@ export const SCALE_META_BY_SLUG: Record<string, ScaleMeta> = {
     keywords: ['mezclas', 'infusión', 'standycalc', 'fármacos'],
   },
   tam: {
-    title: 'Tensión Arterial Media (TAM)',
+    title: 'Presión arterial media e índices',
     summary:
-      'Calcula la tensión arterial media a partir de la presión arterial sistólica y diastólica.',
+      'Calcula la presión arterial media, los índices de shock, shock modificado, shock inverso y diastólico, y la presión de pulso.',
     tags: ['hemodinámica', 'presión arterial', 'perfusión'],
-    keywords: ['pam', 'tam', 'map', 'mean arterial pressure'],
+    keywords: [
+      'pam', 'tam', 'map', 'presión arterial media', 'tensión arterial media',
+      'mean arterial pressure',
+      'índice de shock', 'índice shock', 'shock index', 'IS', 'SI',
+      'índice de shock modificado', 'índice shock modificado', 'modified shock index', 'ISM', 'MSI',
+      'índice de shock inverso', 'índice shock inverso', 'índice de shock reverso',
+      'reversed shock index', 'reverse shock index', 'RSI',
+      'índice diastólico', 'índice de shock diastólico', 'diastolic shock index', 'DSI',
+      'presión de pulso', 'tensión de pulso', 'presión diferencial', 'pulse pressure', 'PP',
+    ],
   },
   'triaje-manchester': {
     title: 'Triaje Manchester',
@@ -411,6 +420,23 @@ export const SCALE_META_BY_SLUG: Record<string, ScaleMeta> = {
       'Orienta la fluidoterapia inicial y la reevaluación en pancreatitis aguda basada en el estudio WATERFALL.',
     tags: ['pancreatitis aguda', 'fluidoterapia', 'reevaluación'],
     keywords: ['waterfall', 'resucitación con fluidos', 'ringer lactato'],
+  },
+  'tep-pretest': {
+    title: 'TEP · Probabilidad clínica pretest',
+    summary: 'Evaluación clínica guiada de sospecha de TEP con Wells, PERC, Ginebra y dímero D mediante YEARS o ajuste por edad.',
+    tags: ['TEP', 'probabilidad clínica', 'tromboembolismo pulmonar'],
+    keywords: [
+      'embolia pulmonar', 'tromboembolia pulmonar', 'tromboembolismo pulmonar',
+      'TEP agudo', 'sospecha de TEP', 'diagnóstico de TEP', 'descartar TEP',
+      'evaluación clínica TEP', 'algoritmo TEP', 'algoritmo diagnóstico TEP',
+      'calculadora TEP', 'escalas TEP', 'probabilidad pretest', 'probabilidad preprueba',
+      'Wells TEP', 'Wells embolia pulmonar', 'escala de Wells', 'Wells modificado',
+      'PERC', 'criterios PERC', 'regla de exclusión de embolia pulmonar',
+      'Ginebra', 'Geneva', 'Ginebra revisada', 'Ginebra simplificada',
+      'YEARS', 'algoritmo YEARS', 'dímero D', 'dímero-D', 'D-dimer',
+      'dimerod', 'ajuste por edad', 'dímero D ajustado por edad', 'FEU', 'DDU',
+      'AHA', 'ACC', 'guía AHA ACC 2026', 'pulmonary embolism',
+    ],
   },
   'wells-tvp': {
     title: 'Wells - TVP',

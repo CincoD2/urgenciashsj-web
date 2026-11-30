@@ -1,0 +1,36 @@
+.term {
+  position: relative;
+  display: inline-block;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.term:focus-visible {
+  outline: 2px solid #5a7f8a;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.tip {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  bottom: calc(100% + 8px);
+  width: max-content;
+  max-width: min(260px, 65vw);
+  border-radius: 8px;
+  background: #16353c;
+  color: #fff;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+.term:hover .tip, .term:focus .tip {
+  visibility: visible;
+  opacity: 1;
+}

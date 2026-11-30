@@ -228,6 +228,7 @@ const TOOL_DEFINITIONS: ToolDefinition[] = [
   { slug: 'blatchford', category: 'digestivo' },
   { slug: 'waterfall', category: 'digestivo' },
 
+  { slug: 'tep-pretest', category: 'vascular', secondaryCategories: ['respiratorio'], featured: true, badge: 'Nuevo' },
   { slug: 'wells-tvp', category: 'vascular' },
   { slug: 'padua', category: 'vascular' },
 

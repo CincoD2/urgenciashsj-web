@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import HeaderSearchInput from '@/components/HeaderSearchInput';
 import ResourceSearchHeader from '@/components/ResourceSearchHeader';
+import { createResourceSearch } from '@/lib/resourceSearch';
 
 import { InternalSiteIcon, IntranetIcon } from '@/components/LinkIndicators';
 
@@ -101,16 +102,8 @@ export default function SesionesTabla({ sheetId, gid = '0', accessInfo }: { shee
   }, [sheetId, gid]);
 
   const filtered = useMemo(() => {
-    const f = q.trim().toUpperCase();
-    const base = !f
-      ? rows
-      : rows.filter((r) => {
-          return (
-            r.tipo.toUpperCase().includes(f) ||
-            r.titulo.toUpperCase().includes(f) ||
-            r.tags.toUpperCase().includes(f)
-          );
-        });
+    const matches = createResourceSearch(q);
+    const base = rows.filter((r) => matches([r.tipo, r.titulo, r.tags]));
 
     return [...base].sort((a, b) => {
       const primary = a.titulo.localeCompare(b.titulo, 'es', {
