@@ -36,6 +36,21 @@ def shifts(d):
 def utc(d, h, m):
     return datetime.combine(d, time(h,m), ZONE).astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
 
+def local(d, h, m):
+    return datetime.combine(d, time(h,m)).strftime('%Y%m%dT%H%M%S')
+
+# Embed the Madrid rules so importers retain the event timezone.
+VTIMEZONE = [
+    'BEGIN:VTIMEZONE', 'TZID:Europe/Madrid', 'X-LIC-LOCATION:Europe/Madrid',
+    'BEGIN:DAYLIGHT', 'DTSTART:19960331T020000',
+    'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST',
+    'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
+    'BEGIN:STANDARD', 'DTSTART:19961027T030000',
+    'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET',
+    'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD',
+    'END:VTIMEZONE',
+]
+
 def fold(line):
     # RFC 5545: at most 75 UTF-8 octets per physical line.
     parts, current = [], ''
@@ -63,13 +78,13 @@ def generate():
     assert utc(date(2027,10,31),8,0).endswith('T070000Z')
     OUT.mkdir(parents=True, exist_ok=True)
     for g in range(6):
-        lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//UrgenciasHSJ//Turno rodado 2027//ES','CALSCALE:GREGORIAN',f'X-WR-CALNAME:Urgencias 2027 - Grupo {g+1}','X-WR-TIMEZONE:Europe/Madrid']
+        lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//UrgenciasHSJ//Turno rodado 2027//ES','CALSCALE:GREGORIAN',f'X-WR-CALNAME:Urgencias 2027 - Grupo {g+1}','X-WR-TIMEZONE:Europe/Madrid'] + VTIMEZONE
         count=0
         for d in days:
             s=shifts(d)[g]
             if s=='L': continue
             h,m,eh,em=HOURS[s]
-            lines += ['BEGIN:VEVENT',f'UID:urgenciashsj-2027-g{g+1}-{d:%Y%m%d}@urgenciashsj.es','DTSTAMP:20261125T120000Z',f'DTSTART:{utc(d,h,m)}',f'DTEND:{utc(d,eh,em)}',f'SUMMARY:{s} - {NAMES[s]} - Grupo {g+1}','END:VEVENT']
+            lines += ['BEGIN:VEVENT',f'UID:urgenciashsj-2027-g{g+1}-{d:%Y%m%d}@urgenciashsj.es','DTSTAMP:20261125T120000Z',f'DTSTART;TZID=Europe/Madrid:{local(d,h,m)}',f'DTEND;TZID=Europe/Madrid:{local(d,eh,em)}',f'SUMMARY:{NAMES[s]} ({s})','END:VEVENT']
             count+=1
         lines += ['END:VCALENDAR']
         data='\r\n'.join(map(fold,lines))+'\r\n'
