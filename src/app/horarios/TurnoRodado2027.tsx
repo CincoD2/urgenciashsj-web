@@ -159,7 +159,7 @@ export default function TurnoRodado2027() {
           REFUERZOS (R). El damero y los calendarios{' '}
           <a
             href="#distribucion-festivos"
-            onClick={event => {
+            onClick={(event) => {
               event.preventDefault();
               setHolidaysOpen(true);
               holidays.current?.showModal();
@@ -175,7 +175,7 @@ export default function TurnoRodado2027() {
           {[
             ['M', '08:00–15:00'],
             ['T', '15:00–22:00'],
-            ['D', '08:00–22:00'],
+            ['D', '08:00–20:00'],
             ['N', '20:00–08:00'],
             ['TN', '15:00–08:00'],
           ].map(([code, hours]) => (
@@ -207,7 +207,7 @@ export default function TurnoRodado2027() {
           <a
             href="#instrucciones-importar"
             aria-haspopup="dialog"
-            onClick={event => {
+            onClick={(event) => {
               event.preventDefault();
               setInstructionsOpen(true);
               instructions.current?.showModal();
@@ -242,7 +242,8 @@ export default function TurnoRodado2027() {
                   className={`${linkClass} gap-2 max-sm:gap-1.5 max-sm:px-2`}
                 >
                   <Icon kind="download" />
-                  <span className="sm:hidden">Descargar</span><span className="hidden sm:inline">Descargar .ics</span>
+                  <span className="sm:hidden">Descargar</span>
+                  <span className="hidden sm:inline">Descargar .ics</span>
                 </a>
                 <button
                   type="button"
@@ -251,7 +252,8 @@ export default function TurnoRodado2027() {
                   className={`${linkClass} gap-2 max-sm:gap-1.5 max-sm:px-2`}
                 >
                   <Icon kind="mail" />
-                  <span className="sm:hidden">Enviar</span><span className="hidden sm:inline">Enviar por mail</span>
+                  <span className="sm:hidden">Enviar</span>
+                  <span className="hidden sm:inline">Enviar por mail</span>
                 </button>
               </div>
             </li>
