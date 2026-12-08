@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
     let input: Record<string, unknown>;
     try { input = JSON.parse(raw); } catch { throw new QuizError('Petición no válida.'); }
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw new QuizError('Petición no válida.');
-    await limitRequest(request, ['create', 'next', 'spin'].includes(String(input.action)));
+    await limitRequest(request, ['create', 'next', 'begin'].includes(String(input.action)));
     const visitor = visitorIdentity(request.cookies.get(QUIZ_COOKIE)?.value);
     const game = await play(visitor.id, input);
     const response = NextResponse.json(game, { headers });

@@ -120,11 +120,14 @@ export async function play(visitorId: string, input: Record<string, unknown>): P
     if (input.action === 'end') {
       endGame(state);
     } else if (input.action === 'spin') {
-      if (state.mode !== 'challenge' || state.pending || state.activeCategory) throw new QuizError('No puedes volver a tirar durante una pregunta.', 409);
+      if (state.mode !== 'challenge' || state.pending) throw new QuizError('No puedes volver a tirar durante una pregunta.', 409);
       const eligible = eligibleCategories(state);
       if (!eligible.length) throw new QuizError('Ya has conseguido todas las insignias.', 409);
       state.activeCategory = eligible[randomInt(eligible.length)];
       state.players[state.turn].streak = 0;
+    } else if (input.action === 'begin') {
+      if (state.mode !== 'challenge' || !state.activeCategory) throw new QuizError('Tira de la ruleta antes de empezar.', 409);
+      if (state.pending?.answered) throw new QuizError('Continúa desde el resultado de la pregunta.', 409);
       await issueQuestion(tx, visitorId, state);
     } else if (input.action === 'next') {
       if (input.nonce !== state.pending?.nonce) throw new QuizError('La partida ha cambiado. Recárgala para continuar.', 409);
@@ -144,6 +147,6 @@ export async function play(visitorId: string, input: Record<string, unknown>): P
       }
     } else if (input.action !== 'state') throw new QuizError('Acción no válida.');
     await tx.quizGame.update({ where: { id: game.id }, data: { state: state as unknown as Prisma.InputJsonValue } });
-    return publicGame(tx, game.id, state, ['next', 'spin', 'end'].includes(String(input.action)) ? undefined : question);
+    return publicGame(tx, game.id, state, ['next', 'spin', 'begin', 'end'].includes(String(input.action)) ? undefined : question);
   }, { maxWait: 10_000, timeout: 20_000 });
 }

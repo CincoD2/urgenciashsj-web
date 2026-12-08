@@ -123,6 +123,11 @@ optional full screen, shared-device games for 2–6 teams and individual practic
 Area symbols come from `public/img/salvany-quiz/areas`.
 
 In challenge mode the server-controlled roulette chooses an unearned area.
+The area is revealed only when the animation stops; players can then start the
+questions or spin again. Spinning does not issue questions or update question
+history; the separate `begin` action issues the first question. The home page
+shows an area explorer with hover/focus/touch topic cards and the logo at its
+center. Badge geometry uses regular flat-top hexagons.
 The same team answers random questions in that area until it either gets six
 consecutive answers right (earning the badge and returning to the roulette) or
 misses/times out (resetting the streak and passing the turn). Correct answers
@@ -130,8 +135,10 @@ always retain the turn, including after earning a badge. Topics cannot be
 chosen in challenge mode. Practice accepts exactly one player at the API level. Unlimited practice stores
 `rounds: null` and continues until manually ended; it shows question progress
 without team or turn labels.
-A confirmation dialog can end either mode early, preserving the current score
-and question history without revealing an unanswered question's solution.
+A confirmation dialog can end either mode early, saving its final state on the
+server and returning to the game home screen. The current game ID is cleared
+from local storage; question history is preserved and unanswered solutions are
+not revealed.
 Games use rules version 2; games created under the earlier rules must restart,
 while anonymous question history is retained.
 
@@ -169,3 +176,20 @@ buckets limit requests across instances (120/minute and 2,400 question-issuing
 requests/day per IP). These controls deter bulk harvesting; displayed questions
 can still be copied. Deploy behind a proxy that supplies a trusted client-IP
 header (Vercel does); do not expose an origin that trusts arbitrary IP headers.
+
+### Salvany Quiz search visibility
+
+The game page is indexable and included in `/sitemap.xml`. SEO titles, descriptions,
+relevant search terms and visible FAQ text are centralized in
+`src/lib/salvany/seo.ts`. The initial server-rendered HTML includes the game
+information, canonical URL, Spanish metadata and WebPage/WebApplication/
+LearningResource/BreadcrumbList JSON-LD. The generated `opengraph-image` route
+provides a 1200×630 PNG for link previews. No question-bank data appears in these
+resources; game API responses and exam images retain `noindex` and `no-store`.
+The internal search entry points to the game's card in Guardia.
+
+Deploy these changes to make the new SEO public. Afterwards the canonical game
+URL can be submitted through the site's verified Google Search Console or Bing
+Webmaster Tools property. No automatic indexing request or search-engine
+verification has been configured by this change; indexing and ranking depend on
+the search engines. Do not add fabricated ratings to the structured data.

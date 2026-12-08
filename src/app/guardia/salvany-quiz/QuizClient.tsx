@@ -2,8 +2,9 @@
 
 /* eslint-disable @next/next/no-img-element -- Private images require the anonymous game cookie. */
 import Image from 'next/image';
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CATEGORIES, PLAYER_COLORS, type OptionKey } from '@/lib/salvany/catalog';
+import { QUIZ_SEO_TITLE } from '@/lib/salvany/seo';
 import type { Catalog, Player, PublicGame } from '@/lib/salvany/types';
 import styles from './quiz.module.css';
 
@@ -22,19 +23,30 @@ function AreaIcon({ name, className }: { name: string; className?: string }) {
 }
 
 function HexBadge({ category, earned, small = false }: { category: typeof CATEGORIES[number]; earned: boolean; small?: boolean }) {
-  return <span className={`${styles.hexBadge} ${small ? styles.smallBadge : ''} ${earned ? styles.earned : ''}`} style={accentStyle(category.color)} title={`${category.name}${earned ? ': conseguida' : ': pendiente'}`} aria-label={`${category.name}: ${earned ? 'conseguida' : 'pendiente'}`}>
+  return <span className={`${styles.hexBadge} ${small ? styles.smallBadge : ''} ${earned ? styles.earned : ''}`} style={accentStyle(category.color)} aria-label={`${category.name}: ${earned ? 'conseguida' : 'pendiente'}`}>
     <AreaIcon name={category.icon} className={styles.badgeOrgan} />
   </span>;
 }
 
-function MedalBoard({ player }: { player: Player }) {
-  return <div className={styles.medalBoard} aria-label={`${player.badges.length} de 6 insignias conseguidas`}>
+function MedalBoard({ player, preview = false }: { player: Player; preview?: boolean }) {
+  const [activeArea, setActiveArea] = useState<typeof CATEGORIES[number] | null>(null);
+  const board = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!activeArea) return;
+    const dismiss = (event: PointerEvent) => { if (!board.current?.contains(event.target as Node)) setActiveArea(null); };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [activeArea]);
+  return <div ref={board} className={styles.medalBoard} aria-label={preview ? 'Explora las seis áreas de Salvany Quiz' : `${player.badges.length} de 6 insignias conseguidas`} onMouseLeave={() => setActiveArea(null)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setActiveArea(null); }} onKeyDown={(event) => { if (event.key === 'Escape') setActiveArea(null); }}>
     <svg viewBox="0 0 400 400" className={styles.orbit} aria-hidden="true"><circle cx="200" cy="200" r="133" /><circle cx="200" cy="200" r="94" /></svg>
     {CATEGORIES.map((category, index) => {
-      const angle = (index * 60 - 90) * Math.PI / 180;
-      return <div className={styles.orbitBadge} key={category.id} style={{ left: `${50 + Math.cos(angle) * 34}%`, top: `${50 + Math.sin(angle) * 34}%` }}><HexBadge category={category} earned={player.badges.includes(category.id)} /></div>;
+      const angle = (index * 60 - 120) * Math.PI / 180;
+      return <div className={styles.orbitBadge} key={category.id} style={{ left: `${50 + Math.cos(angle) * 34}%`, top: `${50 + Math.sin(angle) * 34}%` }}>
+        {preview ? <button type="button" className={styles.areaExploreButton} aria-label={`Explorar ${category.name}`} aria-describedby={activeArea?.id === category.id ? 'salvany-area-details' : undefined} onMouseEnter={() => setActiveArea(category)} onFocus={() => setActiveArea(category)} onClick={() => setActiveArea(category)}><HexBadge category={category} earned={false} /></button> : <HexBadge category={category} earned={player.badges.includes(category.id)} />}
+      </div>;
     })}
-    <div className={styles.boardCenter} style={accentStyle(player.color)}><span className={styles.eyebrow}>TU RETO</span><strong>{player.badges.length}<span> / 6</span></strong><span>insignias</span></div>
+    {preview ? <div className={styles.previewLogo}><Image src="/img/salvany-quiz/salvany-quiz-logo.svg" width={108} height={108} alt="Salvany Quiz" /></div> : <div className={styles.boardCenter} style={accentStyle(player.color)}><span className={styles.eyebrow}>TU RETO</span><strong>{player.badges.length}<span> / 6</span></strong><span>insignias</span></div>}
+    {preview && activeArea && <div id="salvany-area-details" role="tooltip" className={styles.areaDetails} style={accentStyle(activeArea.color)}><div className={styles.areaDetailsTitle}><AreaIcon name={activeArea.icon} className={styles.categoryOrgan} /><strong>{activeArea.name}</strong></div><span className={styles.areaDetailsLabel}>TEMÁTICAS DEL ÁREA</span><ul>{activeArea.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul></div>}
   </div>;
 }
 
@@ -56,7 +68,7 @@ function Roulette({ game, busy, onAct, onReveal }: { game: PublicGame; busy: boo
     if (!next?.activeCategory || next.finished) { setSpinning(false); return; }
     const index = CATEGORIES.findIndex((c) => c.id === next.activeCategory);
     setRotation((previous) => previous + 360 * 5 + ((-index * 60 - previous % 360 + 360) % 360));
-    timer.current = setTimeout(() => { setSpinning(false); onReveal(); }, 2300);
+    timer.current = setTimeout(() => { setSpinning(false); }, 2300);
   };
   const player = game.players[game.turn];
   return <div className={styles.roulette}>
@@ -70,16 +82,20 @@ function Roulette({ game, busy, onAct, onReveal }: { game: PublicGame; busy: boo
       })}</svg>
       {CATEGORIES.map((category, index) => {
         const angle = (index * 60 - 90) * Math.PI / 180;
-        return <span key={category.id} className={styles.wheelSymbol} style={{ left: `${50 + Math.cos(angle) * 32}%`, top: `${50 + Math.sin(angle) * 32}%`, color: category.color, opacity: player.badges.includes(category.id) ? .25 : 1 }} title={category.name}><AreaIcon name={category.icon} className={styles.wheelOrgan} /></span>;
+        return <span key={category.id} className={styles.wheelSymbol} style={{ left: `${50 + Math.cos(angle) * 32}%`, top: `${50 + Math.sin(angle) * 32}%`, color: category.color, opacity: player.badges.includes(category.id) ? .25 : 1 }} title={category.name}><span className={styles.wheelCounterRotation} style={{ transform: `rotate(${-rotation}deg)` }}><AreaIcon name={category.icon} className={styles.wheelOrgan} /></span></span>;
       })}
     </div>
     <span className={styles.wheelHub} aria-hidden="true"><Image src="/img/salvany-quiz/salvany-quiz-logo.svg" width={42} height={42} alt="" /></span>
-    {!game.question && <button className={styles.primary} onClick={() => void spin()} disabled={busy || spinning}>{spinning ? 'Girando…' : 'Tirar de la ruleta ↻'}</button>}
-    <p className={styles.wheelHint} role="status">{spinning ? 'La suerte está echada…' : game.activeCategory ? 'Área sorteada · el equipo sigue mientras acierte' : 'Se sorteará una de vuestras áreas pendientes'}</p>
+    {!game.question && <>
+      {spinning ? <p className={styles.wheelHint} role="status">Girando…</p> : game.activeCategory ? <div className={styles.wheelResult} style={accentStyle(CATEGORIES.find((c) => c.id === game.activeCategory)!.color)}>
+        <p className={styles.eyebrow}>ÁREA SORTEADA</p><strong role="status">{CATEGORIES.find((c) => c.id === game.activeCategory)!.name}</strong>
+        <div className={styles.wheelActions}><button className={styles.primary} disabled={busy} onClick={() => void onAct('begin').then((next) => { if (next?.question) onReveal(); })}>Empezar preguntas →</button><button className={styles.secondary} disabled={busy} onClick={() => void spin()}>Volver a tirar ↻</button></div>
+      </div> : <><button className={styles.primary} onClick={() => void spin()} disabled={busy}>Tirar de la ruleta ↻</button><p className={styles.wheelHint}>Se sorteará una de vuestras áreas pendientes</p></>}
+    </>}
   </div>;
 }
 
-export default function QuizClient() {
+export default function QuizClient({ info }: { info?: ReactNode }) {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [catalogError, setCatalogError] = useState('');
   const [mode, setMode] = useState<'challenge' | 'practice'>('challenge');
@@ -133,9 +149,16 @@ export default function QuizClient() {
     busyRef.current = true; setBusy(true); setError('');
     try {
       const next = await api({ action, gameId: game?.id, nonce: game?.question?.nonce, ...extra }) as PublicGame;
-      acceptGame(next);
-      if (['create', 'next'].includes(action)) setShowQuestion(Boolean(next.question));
-      if (action === 'end') { setShowQuestion(false); setConfirmEnd(false); }
+      if (action === 'end') {
+        remember(null);
+        setGame(null);
+        setShowQuestion(false);
+        setConfirmEnd(false);
+        setConfirmNew(false);
+      } else {
+        acceptGame(next);
+        if (['create', 'next', 'begin'].includes(action)) setShowQuestion(Boolean(next.question));
+      }
       return next;
     } catch (e) { setError(e instanceof Error ? e.message : 'No se ha podido completar la acción.'); }
     finally { busyRef.current = false; setBusy(false); }
@@ -172,7 +195,7 @@ export default function QuizClient() {
   const best = winners[0];
   const tied = best && game ? winners.filter((p) => game.mode === 'challenge' ? p.badges.length === best.badges.length : p.correct === best.correct) : [];
 
-  return <div data-salvany-quiz data-page-title="Salvany Quiz" className={styles.shell}>
+  return <div data-salvany-quiz data-page-title={QUIZ_SEO_TITLE} className={styles.shell}>
     <header className={styles.header}>
       <a href="/guardia" className={styles.back}>← <span>Guardia</span></a>
       <div className={styles.brand}><Image src="/img/salvany-quiz/salvany-quiz-logo.svg" width={48} height={48} alt="" className={styles.brandMark} priority /><div><strong>Salvany <span>Quiz</span></strong><small>SERVICIO DE URGENCIAS</small></div></div>
@@ -181,19 +204,21 @@ export default function QuizClient() {
 
     {!game ? <div className={styles.setup}>
       <section className={styles.intro}>
-        <p className={styles.eyebrow}>UNA PAUSA. UN RETO. MUCHA MEDICINA.</p>
+        <p className={styles.eyebrow}>SALVANY QUIZ · PREGUNTAS MIR Y TRIVIAL MÉDICO</p>
         <h1>La guardia también<br />tiene sus <em>preguntas.</em></h1>
-        <p>Del MIR a vuestro próximo reto. Jugad por turnos, compartid pantalla y completad las seis áreas.</p>
-        <MedalBoard player={{ name: '', color: '#286c7b', badges: [], correct: 0, answered: 0, streak: 0 }} />
+        <p>Desafíate a ti mismo o a tus compañeros sobre tus conocimientos de medicina.</p>
+        <MedalBoard preview player={{ name: '', color: '#286c7b', badges: [], correct: 0, answered: 0, streak: 0 }} />
+        <p className={styles.areaExploreHint}>Pasa el ratón o toca cada símbolo para descubrir sus temáticas.</p>
         <div className={styles.introStats}><span><strong>&gt;6000</strong> preguntas MIR</span><span><strong>6</strong> áreas</span><span><strong>2–6</strong> jugadores</span></div>
-        <p className={styles.subtle}>Exámenes 2000–2026 · Preguntas anuladas excluidas</p>
+        <p className={styles.subtle}>Exámenes 2000–2026</p>
       </section>
       <section className={styles.setupCard} aria-labelledby="setup-title">
-        <div className={styles.cardHeading}><span className={styles.eyebrow}>PREPARA LA PARTIDA</span><h2 id="setup-title">¿Cómo jugamos?</h2></div>
+        <div className={styles.cardHeading}><span className={styles.eyebrow}>PREPARA LA PARTIDA</span><h2 id="setup-title">Selecciona el modo de juego</h2></div>
         <div className={styles.modePicker} role="group" aria-label="Modo de juego">
-          <button className={mode === 'challenge' ? styles.activeMode : ''} aria-pressed={mode === 'challenge'} onClick={() => setMode('challenge')}><span aria-hidden="true">⬡</span><strong>Reto de insignias</strong><small>Completa las seis áreas</small></button>
+          <button className={mode === 'challenge' ? styles.activeMode : ''} aria-pressed={mode === 'challenge'} onClick={() => setMode('challenge')}><Image src="/img/salvany-quiz/salvany-quiz-logo.svg" width={38} height={38} alt="" className={styles.modeLogo} /><strong>Salvany Quiz</strong><small>Completa las seis áreas</small></button>
           <button className={mode === 'practice' ? styles.activeMode : ''} aria-pressed={mode === 'practice'} onClick={() => setMode('practice')}><span aria-hidden="true">≋</span><strong>Modo práctica</strong><small>Elige qué repasar</small></button>
         </div>
+        <div className={styles.ruleNote}><span aria-hidden="true">✧</span><p>{mode === 'challenge' ? 'Tira de la ruleta y acierta seis preguntas seguidas de la misma área para ganar su insignia. Cada acierto mantiene el turno; un fallo reinicia la racha y pasa al siguiente equipo. Puedes volver a tirar antes de empezar las preguntas.' : rounds === null ? 'Preguntas sin límite, al azar entre las especialidades elegidas. Continúa hasta que decidas terminar la partida.' : `${rounds} preguntas, al azar entre las especialidades elegidas. Cada acierto suma un punto.`} <strong>El cronómetro de 45 s es opcional.</strong></p></div>
         {mode === 'challenge' ? <><div className={styles.settingLabel}><label htmlFor="player-count">Equipos</label><span>Un dispositivo, todos los turnos</span></div>
         <div className={styles.countPicker} id="player-count" role="group" aria-label="Número de equipos">{[2, 3, 4, 5, 6].map((n) => <button key={n} aria-pressed={count === n} className={count === n ? styles.selectedCount : ''} onClick={() => setCount(n)}>{n}</button>)}</div></> : <div className={styles.settingLabel}><strong>Práctica individual</strong><span>1 jugador</span></div>}
         {mode === 'challenge' && <div className={styles.names}>{names.slice(0, count).map((name, index) => <label key={index} style={accentStyle(PLAYER_COLORS[index])}><span className={styles.playerDot}>{index + 1}</span><input aria-label={`Nombre del equipo ${index + 1}`} maxLength={32} placeholder={`Equipo ${index + 1}`} value={name} onChange={(event) => setNames((previous) => previous.map((item, i) => i === index ? event.target.value : item))} /></label>)}</div>}
@@ -207,11 +232,9 @@ export default function QuizClient() {
             return <details key={category.id}><summary><span style={{ color: category.color }}><AreaIcon name={category.icon} className={styles.categoryOrgan} /></span>{category.short}<small>{available.filter((t) => topics.includes(t.name)).length}/{available.length}</small></summary><div><label className={styles.topicCheck}><input type="checkbox" checked={allSelected} disabled={!available.length} onChange={() => setTopics((previous) => allSelected ? previous.filter((topic) => !available.some((t) => t.name === topic)) : [...new Set([...previous, ...available.map((t) => t.name)])])} /><strong>Toda el área</strong></label>{available.map((topic) => <label key={topic.name} className={styles.topicCheck}><input type="checkbox" checked={topics.includes(topic.name)} onChange={() => toggleTopic(topic.name)} /><span>{topic.name}</span><small>{topic.count}</small></label>)}</div></details>;
           })}</div>
         </>}
-        <div className={styles.ruleNote}><span aria-hidden="true">✧</span><p>{mode === 'challenge' ? 'Tira de la ruleta y acierta seis preguntas seguidas de la misma área para ganar su insignia. Cada acierto mantiene el turno; un fallo reinicia la racha y pasa al siguiente equipo. Las áreas se sortean, no se eligen.' : rounds === null ? 'Preguntas sin límite, al azar entre las especialidades elegidas. Continúa hasta que decidas terminar la partida.' : `${rounds} preguntas, al azar entre las especialidades elegidas. Cada acierto suma un punto.`} <strong>El cronómetro de 45 s es opcional.</strong></p></div>
         {catalogError && <div className={styles.error} role="alert">{catalogError}<button onClick={() => void loadCatalog()}>Reintentar</button></div>}
         {error && <p className={styles.error} role="alert">{error}</p>}
         <button className={styles.primary} onClick={start} disabled={busy || !catalog?.total || Boolean(catalogError) || (mode === 'practice' && !topics.length)}>{busy ? 'Preparando partida…' : 'Empezar partida'} <span aria-hidden="true">→</span></button>
-        <p className={styles.privacyNote}>Sin registro · Historial anónimo en este navegador</p>
       </section>
     </div> : <div className={styles.gameLayout}>
       <aside className={styles.scoreboard} aria-label="Marcador">
@@ -234,13 +257,14 @@ export default function QuizClient() {
         </> : currentPlayer && <>
           {game.mode === 'challenge' ? <><p className={styles.eyebrow}>EL TURNO ES DE</p><h1 style={{ color: currentPlayer.color }}>{currentPlayer.name}</h1></> : <><p className={styles.eyebrow}>REPASA A TU RITMO</p><h1>Modo práctica</h1></>}
           <p>{game.mode === 'challenge' ? 'Seis aciertos seguidos en un área para conseguir su insignia.' : `Pregunta ${currentPlayer.answered + (game.question?.result ? 0 : 1)}${game.rounds === null ? ' · Sin límite' : ` de ${game.rounds}`} · Cada acierto cuenta.`}</p>
-          {game.mode === 'challenge' ? <><Roulette game={game} busy={busy} onAct={act} onReveal={() => setShowQuestion(true)} />{game.activeCategory && <div className={styles.streakPanel}><strong>{CATEGORIES.find((c) => c.id === game.activeCategory)?.short}</strong><span>{currentPlayer.streak}/6 aciertos consecutivos</span><div className={styles.streakTrack} role="progressbar" aria-label="Racha para la insignia" aria-valuenow={currentPlayer.streak} aria-valuemin={0} aria-valuemax={6}>{[1, 2, 3, 4, 5, 6].map((n) => <i key={n} className={n <= currentPlayer.streak ? styles.streakDone : ''} />)}</div></div>}</> : <div className={styles.practiceHero}><strong>{currentPlayer.correct}</strong><span>aciertos de {currentPlayer.answered} preguntas respondidas</span></div>}
+          {game.mode === 'challenge' ? <><Roulette game={game} busy={busy} onAct={act} onReveal={() => setShowQuestion(true)} />{game.question && game.activeCategory && <div className={styles.streakPanel}><strong>{CATEGORIES.find((c) => c.id === game.activeCategory)?.short}</strong><span>{currentPlayer.streak}/6 aciertos consecutivos</span><div className={styles.streakTrack} role="progressbar" aria-label="Racha para la insignia" aria-valuenow={currentPlayer.streak} aria-valuemin={0} aria-valuemax={6}>{[1, 2, 3, 4, 5, 6].map((n) => <i key={n} className={n <= currentPlayer.streak ? styles.streakDone : ''} />)}</div></div>}</> : <div className={styles.practiceHero}><strong>{currentPlayer.correct}</strong><span>aciertos de {currentPlayer.answered} preguntas respondidas</span></div>}
           {game.question?.result ? <button className={styles.primary} disabled={busy} onClick={() => void act('next')}>{busy ? 'Preparando…' : nextLabel(game)}</button> : game.question ? <button className={styles.primary} onClick={() => setShowQuestion(true)}>Abrir pregunta {deadline && !answered ? `· ${remaining} s` : '→'}</button> : null}
         </>}
         <div className={styles.legend}>{CATEGORIES.map((c) => <span key={c.id}><span style={{ color: c.color }}><AreaIcon name={c.icon} className={styles.categoryOrgan} /></span>{c.short}</span>)}</div>
         {error && !showQuestion && <p className={styles.error} role="alert">{error}</p>}
       </section>
     </div>}
+    {!game && info}
     <footer className={styles.footer}><span>Salvany Quiz · Preguntas MIR</span><span>Aprender también forma parte de la guardia.</span></footer>
 
     {game?.question && currentPlayer && <QuestionDialog key={game.question.nonce} game={game} player={currentPlayer} open={showQuestion} busy={busy} error={error} remaining={remaining} onClose={() => setShowQuestion(false)} onAct={act} />}
@@ -302,5 +326,5 @@ function ConfirmDialog({ open, onCancel, onConfirm, finished }: { open: boolean;
 function EndDialog({ open, busy, error, onCancel, onConfirm }: { open: boolean; busy: boolean; error: string; onCancel: () => void; onConfirm: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (open) ref.current?.showModal(); else ref.current?.close(); }, [open]);
-  return <dialog ref={ref} className={styles.confirmDialog} aria-labelledby="end-title" onCancel={(event) => { if (busy) event.preventDefault(); else onCancel(); }}><h2 id="end-title">¿Terminar la partida?</h2><p>No hace falta completar todas las insignias. Se cerrará la partida y se mostrará el marcador actual. El historial de preguntas se conservará.</p>{error && <p className={styles.error} role="alert">{error}</p>}<div><button className={styles.secondary} disabled={busy} onClick={onCancel}>Seguir jugando</button><button className={styles.primary} disabled={busy} onClick={onConfirm}>{busy ? 'Terminando…' : 'Terminar partida'}</button></div></dialog>;
+  return <dialog ref={ref} className={styles.confirmDialog} aria-labelledby="end-title" onCancel={(event) => { if (busy) event.preventDefault(); else onCancel(); }}><h2 id="end-title">¿Terminar la partida?</h2><p>No hace falta completar todas las insignias. Se cerrará la partida y volverás a la pantalla principal de Salvany Quiz. El historial de preguntas se conservará.</p>{error && <p className={styles.error} role="alert">{error}</p>}<div><button className={styles.secondary} disabled={busy} onClick={onCancel}>Seguir jugando</button><button className={styles.primary} disabled={busy} onClick={onConfirm}>{busy ? 'Terminando…' : 'Terminar partida'}</button></div></dialog>;
 }

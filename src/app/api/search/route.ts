@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 
+import { QUIZ_KEYWORDS, QUIZ_SEO_DESCRIPTION } from '@/lib/salvany/seo';
 import { getScaleMetaBySlug } from '@/lib/escalasMeta';
 import { getHomeSearchEntries } from '@/lib/homeContent';
 import { MONTHS, MONTH_ALIASES, MONTH_LABELS } from '@/lib/horariosData';
@@ -416,6 +417,7 @@ function loadPages(queryText?: string): SearchItem[] {
   return [
     { type: 'page', title: 'Inicio', url: '/', content: 'inicio recursos urgencias' },
     ...homeItems,
+    { type: 'page', title: 'Salvany Quiz · Preguntas MIR y trivial médico', url: '/guardia#salvany-quiz', content: `${QUIZ_SEO_DESCRIPTION} ${QUIZ_KEYWORDS.join(' ')}`, snippet: 'Guardia · Juego por equipos y práctica individual' },
     { type: 'page', title: 'Protocolos', url: '/protocolos', content: 'protocolos' },
     { type: 'page', title: 'Sesiones', url: '/sesiones', content: 'sesiones' },
     { type: 'page', title: 'Macros', url: '/macros', content: 'dietas recomendaciones macros' },

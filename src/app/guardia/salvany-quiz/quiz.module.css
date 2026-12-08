@@ -25,11 +25,11 @@
 .orbit { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:#d4e2de; stroke-width:1; }
 .orbit circle:first-child { stroke-dasharray:3 7; }
 .orbitBadge { position:absolute; transform:translate(-50%,-50%); }
-.hexBadge { display:flex; align-items:center; justify-content:center; width:67px; height:76px; clip-path:polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%); background:color-mix(in srgb,var(--accent) 15%,#f7faf8); color:var(--accent); position:relative; font-size:29px; font-weight:500; }
+.hexBadge { display:flex; align-items:center; justify-content:center; --badge-size:76px; width:var(--badge-size); height:calc(var(--badge-size) * .8660254038); clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); background:color-mix(in srgb,var(--accent) 15%,#f7faf8); color:var(--accent); position:relative; font-size:29px; font-weight:500; }
 .hexBadge::before { content:''; position:absolute; inset:2px; clip-path:inherit; background:#fbfdfb; z-index:-1; }
 .earned { background:var(--accent); color:white; }
 .earned::before { background:var(--accent); }
-.smallBadge { width:25px; height:29px; font-size:13px; }
+.smallBadge { --badge-size:26px; font-size:13px; }
 .smallBadge::before { inset:1px; }
 .badgeOrgan { width:46px; height:46px; display:block; flex-shrink:0; }
 .smallBadge .badgeOrgan { width:21px; height:21px; }
@@ -46,9 +46,9 @@
 .subtle { font-size:10px; color:#8a9b97; margin-top:22px; }
 .setupCard { border:1px solid #dce7e3; border-radius:22px; padding:32px; background:#ffffffed; box-shadow:0 15px 50px #244a3c07; }
 .cardHeading h2 { font-size:26px; letter-spacing:-.7px; margin:7px 0 22px; font-weight:600; }
-.modePicker { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:25px; }
+.modePicker { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
 .modePicker button { padding:17px 12px; border:1px solid #dfe7e7; border-radius:13px; text-align:left; background:#fff; }
-.modePicker button > span { display:block; font-size:26px; color:#7e9998; height:34px; }
+.modePicker button > span { display:block; font-size:26px; color:#7e9998; height:38px; }
 .modePicker strong { display:block; font-size:12px; color:#315a63; margin-top:5px; }
 .modePicker small { font-size:10px; color:#7d9090; margin-top:5px; display:block; }
 .modePicker .activeMode { background:#edf5f2; border-color:#6d9c8d; box-shadow:0 0 0 1px #6d9c8d; }
@@ -71,7 +71,7 @@
 .ruleNote strong { font-weight:600; }
 .primary { display:flex; align-items:center; justify-content:center; gap:14px; border:0; border-radius:10px; background:#1f4c57; color:white; padding:14px 22px; font-size:12px; font-weight:600; min-height:46px; }
 .primary:hover:not(:disabled) { background:#306b76; transform:translateY(-1px); }
-.setupCard > .primary { width:100%; justify-content:space-between; }
+.setupCard > .primary { width:100%; justify-content:space-between; margin-top:22px; }
 .privacyNote { font-size:9px; color:#94a19d; text-align:center; margin:13px 0 0; }
 .secondary { border:1px solid #d2e0dc; border-radius:9px; padding:11px 16px; font-size:12px; font-weight:600; background:white; color:#54766d; }
 .secondary:hover { background:#f0f6f3; }
@@ -203,16 +203,18 @@
 @media (max-width:900px) { .setup { padding:30px 24px; gap:32px; } .setupCard { padding:24px; } .intro h1 { font-size:33px; } .introStats > span { padding:0 15px; } .gameLayout { gap:20px; grid-template-columns:230px minmax(0,1fr); padding:25px 20px; } .scoreboard { padding:15px; } }
 @media (max-width:680px) {
   .header { min-height:72px; padding:12px 18px; } .brand strong { font-size:19px; } .brand small { font-size:6px; letter-spacing:1.4px; } .brandMark { width:40px; height:40px; } .brand { gap:8px; } .back { font-size:12px; gap:5px; } .iconButton { width:32px; height:32px; font-size:20px; }
-  .setup { grid-template-columns:1fr; padding:28px 18px; gap:27px; max-width:500px; } .intro { padding:0; } .intro h1 { margin:13px 0 10px; font-size:31px; } .intro > .eyebrow { font-size:8px; letter-spacing:1.4px; } .intro > p:not(.eyebrow):not(.subtle) { font-size:12px; max-width:310px; } .intro .medalBoard { display:none; } .introStats { margin-top:20px; } .introStats strong { font-size:18px; } .intro .subtle { margin-top:12px; font-size:9px; }
+  .setup { grid-template-columns:1fr; padding:28px 18px; gap:27px; max-width:500px; } .intro { padding:0; } .intro h1 { margin:13px 0 10px; font-size:31px; } .intro > .eyebrow { font-size:8px; letter-spacing:1.4px; } .intro > p:not(.eyebrow):not(.subtle) { font-size:12px; max-width:310px; } .intro .medalBoard { width:min(300px,100%); margin:12px auto; } .introStats { margin-top:20px; } .introStats strong { font-size:18px; } .intro .subtle { margin-top:12px; font-size:9px; }
   .setupCard { padding:23px; border-radius:17px; } .cardHeading h2 { font-size:24px; } .names { gap:8px; } .names label { padding:8px; } .names input { font-size:16px; } .names .playerDot { width:22px; height:22px; font-size:9px; } .modePicker strong { font-size:11px; } .modePicker small { font-size:9px; } .settingLabel > span { font-size:9px; } .topicList { max-height:280px; } .footer { padding:18px; font-size:8px; } .footer > span:last-child { display:none; }
-  .gameLayout { display:flex; flex-direction:column; padding:17px; gap:8px; } .scoreboard { padding:12px; border-radius:12px; width:100%; } .scoreTitle { flex-direction:row; justify-content:space-between; margin-bottom:10px; } .scoreTitle .eyebrow { font-size:8px; } .scoreTitle > span:last-child { font-size:10px; } .playerList { flex-direction:row; overflow:auto; gap:8px; padding:2px; } .playerCard { min-width:145px; padding:9px; flex:1; } .playerLine { gap:5px; } .playerLine strong { font-size:11px; } .playerLine small { font-size:6px; width:100%; text-align:right; margin-top:-4px; } .playerLine .playerDot { width:20px; height:20px; font-size:9px; } .miniBadges { gap:1px; margin:6px 0; } .smallBadge { width:19px; height:22px; font-size:10px; } .smallBadge .badgeOrgan { width:17px; height:17px; } .playerCard p { font-size:8px; } .scoreboard > .secondary { margin-top:10px; padding:7px 12px; font-size:10px; } .arena { padding:20px 0; } .arena h1 { font-size:30px; } .arena .medalBoard { max-width:340px; } .arena > p:not(.eyebrow):not(.error) { font-size:11px; } .legend { gap:12px 16px; margin-top:24px; } .legend > span { font-size:9px; }
+  .gameLayout { display:flex; flex-direction:column; padding:17px; gap:8px; } .scoreboard { padding:12px; border-radius:12px; width:100%; } .scoreTitle { flex-direction:row; justify-content:space-between; margin-bottom:10px; } .scoreTitle .eyebrow { font-size:8px; } .scoreTitle > span:last-child { font-size:10px; } .playerList { flex-direction:row; overflow:auto; gap:8px; padding:2px; } .playerCard { min-width:145px; padding:9px; flex:1; } .playerLine { gap:5px; } .playerLine strong { font-size:11px; } .playerLine small { font-size:6px; width:100%; text-align:right; margin-top:-4px; } .playerLine .playerDot { width:20px; height:20px; font-size:9px; } .miniBadges { gap:1px; margin:6px 0; } .smallBadge { --badge-size:20px; font-size:10px; } .smallBadge .badgeOrgan { width:15px; height:15px; } .playerCard p { font-size:8px; } .scoreboard > .secondary { margin-top:10px; padding:7px 12px; font-size:10px; } .arena { padding:20px 0; } .arena h1 { font-size:30px; } .arena .medalBoard { max-width:340px; } .arena > p:not(.eyebrow):not(.error) { font-size:11px; } .legend { gap:12px 16px; margin-top:24px; } .legend > span { font-size:9px; }
   .questionDialog { width:calc(100vw - 16px); max-height:calc(100dvh - 16px); border-radius:13px; } .questionTop { padding:11px 14px; gap:7px; flex-wrap:wrap; } .categoryPill { font-size:9px; padding:6px 8px; } .questionMeta { font-size:8px; } .closeButton { min-width:26px; min-height:30px; } .questionBody { padding:18px 17px; } .questionPrompt { font-size:14px; line-height:1.8; margin-bottom:18px; } .option { gap:9px; font-size:12px; padding:12px 10px; } .optionLetter { width:25px; height:27px; font-size:10px; } .questionBottom { padding:13px 15px; gap:10px; align-items:stretch; flex-wrap:wrap; } .questionBottom > .primary { flex:1; min-width:160px; font-size:11px; padding:12px; } .timerArea { flex:1; min-width:155px; } .timerButton { font-size:10px; padding:7px 9px; min-height:42px; width:100%; justify-content:center; } .timerButton b { font-size:10px; } .timerArea > small { font-size:8px; } .timerDisplay { width:100%; justify-content:center; } .timerDisplay strong { font-size:21px; } .timerDisplay progress { margin-top:-4px; } .questionBottom > .textButton { padding:10px; } .imageZoom { inset:8px; padding:12px; } .questionImages img { max-height:210px; }
 }
 @media (prefers-reduced-motion:reduce) { .shell button, .questionDialog button { transition:none; } }
 
 .areaIcon { display:inline-block; background:currentColor; mask-position:center; mask-repeat:no-repeat; mask-size:contain; -webkit-mask-position:center; -webkit-mask-repeat:no-repeat; -webkit-mask-size:contain; }
 .roulette { position:relative; width:min(340px,100%); margin:18px auto 10px; padding-top:5px; }
-.wheelDisc { position:relative; width:100%; aspect-ratio:1; border-radius:50%; border:6px solid white; box-shadow:0 6px 25px #234e4315,0 0 0 1px #dce7e1; transition:transform 2.2s cubic-bezier(.14,.66,.12,1); }
+.wheelDisc { position:relative; width:100%; aspect-ratio:1; border-radius:50%; border:6px solid white; box-shadow:0 6px 25px #234e4315,0 0 0 1px #dce7e1; }
+.wheelDisc, .wheelCounterRotation { transition:transform 2.2s cubic-bezier(.14,.66,.12,1); }
+.wheelCounterRotation { display:flex; }
 .wheelDisc > svg { position:absolute; width:100%; height:100%; inset:0; }
 .wheelSymbol { position:absolute; transform:translate(-50%,-50%); display:flex; }
 .wheelOrgan { width:46px; height:46px; }
@@ -229,7 +231,7 @@
 .endButton { width:100%; margin-top:12px; font-size:11px; color:#a16a57; background:transparent; border:0; padding:8px; }
 .endButton:hover { text-decoration:underline; }
 @media (max-width:680px) { .roulette { width:min(300px,100%); } .wheelHub { top:calc((min(300px,100vw - 34px))/2 - 22px); } .wheelOrgan { width:40px; height:40px; } .streakPanel { margin-bottom:15px; } }
-@media (prefers-reduced-motion:reduce) { .wheelDisc { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .wheelDisc, .wheelCounterRotation { transition:none; } }
 
 @media (max-width:680px) {
   .questionTop { flex-wrap:nowrap; padding:12px; gap:9px; border-top-width:4px; }
@@ -254,3 +256,38 @@
 .roundsPicker { grid-template-columns:repeat(4,1fr); }
 .roundsPicker button:last-child { font-size:25px; line-height:1; }
 .settingLabel > .roundsLabel { font-size:12px; font-weight:600; color:inherit; }
+
+.previewLogo { position:absolute; inset:34%; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+.previewLogo img { width:100%; height:100%; object-fit:contain; }
+.areaExploreButton { padding:0; border:0; background:transparent; display:block; }
+.areaExploreButton:hover .hexBadge, .areaExploreButton:focus-visible .hexBadge { background:var(--accent); }
+.areaExploreButton:hover .hexBadge::before, .areaExploreButton:focus-visible .hexBadge::before { background:color-mix(in srgb,var(--accent) 8%,white); }
+.areaDetails { position:absolute; z-index:4; left:50%; top:50%; transform:translate(-50%,-50%); width:310px; max-width:calc(100vw - 56px); padding:17px 19px; text-align:left; border:1px solid color-mix(in srgb,var(--accent) 28%,white); border-top:3px solid var(--accent); border-radius:15px; background:#fff; box-shadow:0 12px 45px #1f4c5726; pointer-events:none; }
+.areaDetailsTitle { display:flex; gap:10px; align-items:center; color:var(--accent); }
+.areaDetailsTitle > .categoryOrgan { width:26px; height:26px; }
+.areaDetailsTitle strong { font-size:13px; line-height:1.5; font-weight:600; }
+.areaDetailsLabel { display:block; margin:13px 0 8px; font-size:8px; font-weight:700; letter-spacing:1.2px; color:#8b9c92; }
+.areaDetails ul { display:grid; gap:5px; list-style:none; margin:0; padding:0; }
+.areaDetails li { display:flex; align-items:baseline; gap:7px; color:#60796f; font-size:11px; line-height:1.5; }
+.areaDetails li::before { content:'•'; color:var(--accent); }
+.intro > .areaExploreHint { font-size:10px !important; color:#84998f !important; margin:0 auto 20px !important; line-height:1.6 !important; }
+.modeLogo { display:block; width:38px; height:38px; object-fit:contain; }
+.modePicker + .ruleNote { margin:0 0 22px; }
+.wheelResult { margin-top:23px; padding:16px 14px; background:#ffffffc9; border:1px solid color-mix(in srgb,var(--accent) 25%,white); border-radius:14px; }
+.wheelResult > .eyebrow { font-size:8px; color:#82998d; margin:0 0 8px; }
+.wheelResult > strong { display:block; font-size:17px; font-weight:600; color:var(--accent); line-height:1.5; }
+.wheelActions { display:flex; flex-direction:column; gap:9px; margin-top:16px; }
+.wheelActions > button { width:100%; }
+.wheelActions > .secondary { background:transparent; font-size:11px; padding:9px; }
+@media (max-width:680px) { .areaDetails { width:280px; padding:14px 16px; } .areaDetailsTitle strong { font-size:12px; } .areaDetails li { font-size:10px; } .intro > .areaExploreHint { font-size:9px !important; margin-bottom:15px !important; } .cardHeading h2 { font-size:22px; } }
+
+.searchInfo { width:min(1220px,100%); margin:0 auto 34px; padding:28px 32px; display:grid; grid-template-columns:1fr 1fr; gap:45px; border-top:1px solid #dce7e3; }
+.searchOverview h2 { font-size:21px; font-weight:600; line-height:1.45; letter-spacing:-.4px; margin:9px 0 15px; }
+.searchOverview > p:not(.eyebrow) { font-size:12px; line-height:1.9; color:#71867c; margin:10px 0; }
+.searchOverview strong { font-weight:600; color:#436d65; }
+.searchFaq details { border-bottom:1px solid #dce7e3; }
+.searchFaq summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:15px; padding:14px 0; font-size:12px; font-weight:600; cursor:pointer; }
+.searchFaq summary::after { content:'+'; color:#8ca096; }
+.searchFaq details[open] summary::after { content:'−'; }
+.searchFaq details p { font-size:12px; line-height:1.85; color:#71867c; margin:0 0 15px; }
+@media (max-width:680px) { .searchInfo { grid-template-columns:1fr; gap:14px; padding:25px 22px; margin-bottom:10px; } .searchOverview h2 { font-size:19px; } .searchInfo .eyebrow { font-size:8px; } }
