@@ -1,13 +1,14 @@
 import Link from 'next/link';
 
 type AdminNavProps = {
-  current: 'horarios' | 'usuarios';
+  current: 'horarios' | 'usuarios' | 'enlaces';
 };
 
 export default function AdminNav({ current }: AdminNavProps) {
   const items = [
     { key: 'horarios', href: '/admin/horarios', label: 'Horarios' },
     { key: 'usuarios', href: '/admin/usuarios', label: 'Usuarios' },
+    { key: 'enlaces', href: '/admin/enlaces', label: 'Enlaces con errores' },
   ] as const;
 
   return (

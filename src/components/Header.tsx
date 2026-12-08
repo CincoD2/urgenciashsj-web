@@ -247,6 +247,13 @@ export default function Header() {
                         >
                           Admin usuarios
                         </Link>
+                        <Link
+                          className="block rounded px-3 py-2 text-slate-800 hover:bg-slate-100"
+                          href="/admin/enlaces"
+                          onClick={() => setUserOpen(false)}
+                        >
+                          Enlaces con errores
+                        </Link>
                       </>
                     )}
                     <div className="my-1 h-px bg-[#dfe9eb]" />
@@ -516,6 +523,13 @@ export default function Header() {
                         onClick={() => setUserOpen(false)}
                       >
                         Admin usuarios
+                      </Link>
+                      <Link
+                        className="block rounded px-3 py-2 text-slate-800 hover:bg-slate-100"
+                        href="/admin/enlaces"
+                        onClick={() => setUserOpen(false)}
+                      >
+                        Enlaces con errores
                       </Link>
                     </>
                   )}

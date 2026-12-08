@@ -198,3 +198,11 @@ model QuizRateBucket {
 
   @@index([expiresAt])
 }
+
+model LinkReview {
+  key        String   @id
+  status     String
+  note       String   @default("")
+  reviewedAt DateTime @default(now())
+  reviewedBy String
+}
