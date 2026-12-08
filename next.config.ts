@@ -28,8 +28,8 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: '/calculadoras/depurador-ttos',
-        destination: '/escalas/depuradorTtos',
+        source: '/calculadoras/:path*',
+        destination: '/escalas',
         permanent: true,
       },
       {

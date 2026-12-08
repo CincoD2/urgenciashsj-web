@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { signOut, useSession } from "next-auth/react";
-import { LOCAL_STORAGE_KEY, SESSION_STORAGE_KEY } from "@/lib/sessionKeys";
+import { LOCAL_STORAGE_KEY, SESSION_STORAGE_KEY, syncBrowserSession } from "@/lib/sessionKeys";
 
 const DEFAULT_IDLE_MINUTES = 5;
 const DEFAULT_WARNING_SECONDS = 30;
@@ -20,18 +20,31 @@ export default function IdleLogout() {
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const warnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const countdownTimer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const sessionInitRef = useRef(false);
 
-  const clearTimers = () => {
+  const clearTimers = useCallback(() => {
     if (idleTimer.current) clearTimeout(idleTimer.current);
     if (warnTimer.current) clearTimeout(warnTimer.current);
     if (countdownTimer.current) clearInterval(countdownTimer.current);
     idleTimer.current = null;
     warnTimer.current = null;
     countdownTimer.current = null;
-  };
+  }, []);
 
-  const scheduleTimers = () => {
+  const handleSignOut = useCallback(() => {
+    clearTimers();
+    setWarningOpen(false);
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem(LOCAL_STORAGE_KEY);
+        sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch {
+        // Storage restrictions must not prevent signing out.
+      }
+    }
+    signOut({ callbackUrl: "/logout" });
+  }, [clearTimers]);
+
+  const scheduleTimers = useCallback(() => {
     clearTimers();
     setWarningOpen(false);
     setSecondsLeft(warningSeconds);
@@ -40,31 +53,14 @@ export default function IdleLogout() {
       setWarningOpen(true);
       setSecondsLeft(warningSeconds);
       countdownTimer.current = setInterval(() => {
-        setSecondsLeft((prev) => {
-          const next = prev - 1;
-          if (next <= 0) {
-            handleSignOut();
-            return 0;
-          }
-          return next;
-        });
+        setSecondsLeft((prev) => Math.max(0, prev - 1));
       }, 1000);
     }, idleMinutes * 60 * 1000 - warningSeconds * 1000);
 
     idleTimer.current = setTimeout(() => {
       handleSignOut();
     }, idleMinutes * 60 * 1000);
-  };
-
-  const handleSignOut = () => {
-    clearTimers();
-    setWarningOpen(false);
-    if (typeof window !== "undefined") {
-      localStorage.removeItem(LOCAL_STORAGE_KEY);
-      sessionStorage.removeItem(SESSION_STORAGE_KEY);
-    }
-    signOut({ callbackUrl: "/logout" });
-  };
+  }, [clearTimers, handleSignOut, idleMinutes, warningSeconds]);
 
   const handleStay = () => {
     scheduleTimers();
@@ -73,7 +69,6 @@ export default function IdleLogout() {
   useEffect(() => {
     if (status !== "authenticated") {
       clearTimers();
-      setWarningOpen(false);
       return;
     }
 
@@ -93,44 +88,26 @@ export default function IdleLogout() {
       }
     })();
 
-    const localSession = localStorage.getItem(LOCAL_STORAGE_KEY);
-    const tabSession = sessionStorage.getItem(SESSION_STORAGE_KEY);
-
-    if (localSession && tabSession !== localSession) {
-      if (!sessionInitRef.current) {
-        sessionStorage.setItem(SESSION_STORAGE_KEY, localSession);
-        sessionInitRef.current = true;
-      } else {
-        handleSignOut();
-        return;
-      }
-    }
-
-    if (!localSession) {
-      const newId = generateSessionId();
-      localStorage.setItem(LOCAL_STORAGE_KEY, newId);
-      sessionStorage.setItem(SESSION_STORAGE_KEY, newId);
-    } else if (!tabSession) {
-      sessionStorage.setItem(SESSION_STORAGE_KEY, localSession);
-    }
-
-    if (!sessionInitRef.current) {
-      sessionInitRef.current = true;
+    try {
+      syncBrowserSession(localStorage, sessionStorage, generateSessionId);
+    } catch {
+      // Some browser privacy settings block access to the storage objects.
     }
 
     const activityHandler = () => scheduleTimers();
     const events = ["mousemove", "mousedown", "keydown", "scroll", "touchstart"] as const;
     events.forEach((event) => window.addEventListener(event, activityHandler, { passive: true }));
-    scheduleTimers();
+    const startTimer = setTimeout(scheduleTimers, 0);
 
     return () => {
+      clearTimeout(startTimer);
       events.forEach((event) => window.removeEventListener(event, activityHandler));
       clearTimers();
       active = false;
     };
-  }, [status, idleMinutes, warningSeconds]);
+  }, [status, clearTimers, scheduleTimers]);
 
-  if (!warningOpen) return null;
+  if (status !== "authenticated" || !warningOpen) return null;
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4">
