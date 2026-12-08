@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: '/triaje/:path*',
+        destination: '/escalas/triaje-manchester',
+        permanent: true,
+      },
+      {
         source: '/dietas',
         destination: '/macros',
         permanent: true,
