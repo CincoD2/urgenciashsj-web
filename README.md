@@ -113,3 +113,59 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Salvany Quiz
+
+The only navigation entry is the card in `/guardia`, which opens
+`/guardia/salvany-quiz` in another tab. The game has its own responsive layout,
+optional full screen, shared-device games for 2–6 teams and individual practice
+(10, 20, 50 or unlimited specialty-filtered questions). The home page displays `>6000`.
+Area symbols come from `public/img/salvany-quiz/areas`.
+
+In challenge mode the server-controlled roulette chooses an unearned area.
+The same team answers random questions in that area until it either gets six
+consecutive answers right (earning the badge and returning to the roulette) or
+misses/times out (resetting the streak and passing the turn). Correct answers
+always retain the turn, including after earning a badge. Topics cannot be
+chosen in challenge mode. Practice accepts exactly one player at the API level. Unlimited practice stores
+`rounds: null` and continues until manually ended; it shows question progress
+without team or turn labels.
+A confirmation dialog can end either mode early, preserving the current score
+and question history without revealing an unanswered question's solution.
+Games use rules version 2; games created under the earlier rules must restart,
+while anonymous question history is retained.
+
+Apply the Prisma migration before importing the bank. `DATABASE_URL` (runtime
+and importer) and `DIRECT_URL` (migrations, when configured) must address the same
+database/branch. Check this before running `npm run migrate:deploy`.
+
+Validate a semicolon-delimited CSV and the relative image paths beside it:
+
+```bash
+npm run quiz:import -- /absolute/path/preguntas.csv
+npm run quiz:import -- /absolute/path/preguntas.csv --apply
+npm run test:quiz
+```
+
+The importer needs Node 22.18+ and is idempotent. It excludes annulled or invalid
+questions and missing required images, normalizes reserve-question specialties,
+and identifies questions by year and prompt (some exams have unnumbered rows).
+It prints the validation summary before writing; inspect it first. It writes
+only to `QuizQuestion` and `QuizImage`, and disables source questions removed by
+a later import. Keep CSVs and original image folders outside `public` and git.
+
+All question text, correct answers and image bytes remain in PostgreSQL. The
+API sends only the current question; answers are revealed after submission or
+timeout. Image access requires the anonymous browser cookie and the current
+game/question. No user account is required. The HttpOnly cookie persists for a
+year; local storage remembers only the game ID. Each question issuance increments
+a per-browser history counter, and selection randomly breaks ties among the
+least-seen eligible questions, excluding the current game's questions until a
+pool is exhausted. Clearing cookies starts a new anonymous history.
+
+The optional 45-second deadline is stored and enforced on the server. Reloading,
+minimizing the question or reopening the tab does not reset it. PostgreSQL rate
+buckets limit requests across instances (120/minute and 2,400 question-issuing
+requests/day per IP). These controls deter bulk harvesting; displayed questions
+can still be copied. Deploy behind a proxy that supplies a trusted client-IP
+header (Vercel does); do not expose an origin that trusts arbitrary IP headers.

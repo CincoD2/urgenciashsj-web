@@ -10,7 +10,9 @@
     "test": "node --experimental-specifier-resolution=node --test src/clinical/fra/*.test.ts src/lib/orionCima.test.ts src/lib/macroSearch.test.ts src/lib/resourceSearch.test.ts",
     "postinstall": "prisma generate",
     "migrate:deploy": "prisma migrate deploy",
-    "vercel-build": "next build"
+    "vercel-build": "next build",
+    "quiz:import": "node --experimental-strip-types scripts/import-salvany-quiz.mjs",
+    "test:quiz": "node --experimental-strip-types --test src/lib/salvany/*.test.ts"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",

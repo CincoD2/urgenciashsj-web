@@ -6,6 +6,9 @@ import { usePathname } from 'next/navigation';
 const SITE_TITLE = 'urgenciashsj.es';
 
 function resolvePageTitle() {
+  const explicitTitle = document.querySelector('[data-page-title]')?.getAttribute('data-page-title');
+  if (explicitTitle) return `${SITE_TITLE} · ${explicitTitle}`;
+
   const heading = document.querySelector('main h1, h1');
   const headingText = heading?.textContent?.trim();
 

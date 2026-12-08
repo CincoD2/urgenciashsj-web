@@ -143,3 +143,58 @@ model ScheduleEntry {
   @@index([year])
   @@index([year, month])
 }
+
+// The question bank and original images are never shipped to the browser.
+model QuizQuestion {
+  id       String @id
+  year     Int
+  number   String
+  topic    String
+  category String
+  payload  Json
+  enabled  Boolean @default(true)
+
+  @@index([enabled, category, topic])
+}
+
+model QuizImage {
+  id   String @id
+  mime String
+  data Bytes
+}
+
+model QuizVisitor {
+  id        String @id
+  createdAt DateTime @default(now())
+  games     QuizGame[]
+  history   QuizHistory[]
+}
+
+model QuizGame {
+  id        String @id @default(cuid())
+  visitorId String
+  state     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  visitor   QuizVisitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+
+  @@index([visitorId, updatedAt])
+}
+
+model QuizHistory {
+  visitorId String
+  questionId String
+  views      Int @default(0)
+  lastSeenAt DateTime @default(now())
+  visitor    QuizVisitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+
+  @@id([visitorId, questionId])
+}
+
+model QuizRateBucket {
+  id        String @id
+  count     Int @default(1)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-labelledby="logo-title logo-description">
+  <title id="logo-title">Salvany Quiz</title>
+  <desc id="logo-description">Un hexágono con seis esferas de color en sus vértices enmarca un signo de interrogación con una cruz médica.</desc>
+  <g stroke-width="4.5" stroke-linecap="round">
+    <path stroke="#b45649" d="M39 28 31.5 15.03"/>
+    <path stroke="#b78128" d="M69 28 76.5 15.03"/>
+    <path stroke="#687eac" d="M84 54h15"/>
+    <path stroke="#8a6c9e" d="M69 80 76.5 92.97"/>
+    <path stroke="#538f78" d="M39 80 31.5 92.97"/>
+    <path stroke="#43899c" d="M24 54H9"/>
+  </g>
+  <g>
+    <circle cx="31.5" cy="15.03" r="7.5" fill="#b45649"/>
+    <circle cx="76.5" cy="15.03" r="7.5" fill="#b78128"/>
+    <circle cx="99" cy="54" r="7.5" fill="#687eac"/>
+    <circle cx="76.5" cy="92.97" r="7.5" fill="#8a6c9e"/>
+    <circle cx="31.5" cy="92.97" r="7.5" fill="#538f78"/>
+    <circle cx="9" cy="54" r="7.5" fill="#43899c"/>
+  </g>
+  <path d="M39 28h30l15 26-15 26H39L24 54Z" fill="#1f4c57" stroke="#1f4c57" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="5.6" d="M44.6 43.5c.6-5.3 4.7-8.8 9.8-8.8 5.7 0 10 3.8 10 9.2 0 4.2-2.7 6.5-6 8.6-3 1.9-4.4 3.4-4.4 6.5"/>
+    <path stroke-width="3.6" d="M54 65.5v11m-5.5-5.5h11"/>
+  </g>
+</svg>

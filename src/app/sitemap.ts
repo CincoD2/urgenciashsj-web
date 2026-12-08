@@ -8,6 +8,7 @@ const protocolosDir = path.join(process.cwd(), 'content/protocolos');
 
 const excludedRoutes = new Set([
   '/dietas',
+  '/guardia/salvany-quiz',
   '/login',
   '/logout',
   '/parte-jefatura',

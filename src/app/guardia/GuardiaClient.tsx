@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useMemo, useState } from 'react';
 
 import CollapsiblePanel from '@/components/CollapsiblePanel';
@@ -292,6 +293,18 @@ export default function GuardiaClient() {
         badge="Servicio de Urgencias"
         description="Organización rápida de equipos y descansos durante la guardia. Los resultados son orientativos y deben ajustarse a la organización del servicio."
       />
+
+      <section className="flex flex-col gap-5 rounded-2xl border border-[#cbdedb] bg-gradient-to-br from-[#eef5f1] to-[#f8fbfb] p-6 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="salvany-title">
+        <div className="flex items-center gap-4">
+          <Image src="/img/salvany-quiz/salvany-quiz-logo.svg" width={56} height={56} alt="" className="h-14 w-14 shrink-0" />
+          <div>
+            <p className="text-[10px] font-bold tracking-[0.2em] text-[#719387]">UNA PAUSA PARA APRENDER</p>
+            <h2 id="salvany-title" className="mt-1 text-xl font-semibold text-[#1f4c57]">Salvany Quiz</h2>
+            <p className="mt-1 max-w-lg text-sm leading-relaxed text-slate-600">Preguntas MIR, seis áreas y un reto compartido. Compite con 2 a 6 jugadores en la misma pantalla o repasa en el modo práctica individual.</p>
+          </div>
+        </div>
+        <a href="/guardia/salvany-quiz" target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center gap-3 rounded-lg bg-[#1f4c57] px-5 py-3 text-sm font-semibold !text-white shadow-sm transition hover:bg-[#2b6572]">Abrir Salvany Quiz <span aria-hidden="true">↗</span><span className="sr-only"> (se abre en otra pestaña)</span></a>
+      </section>
 
       <div className="space-y-6">
         <CollapsiblePanel title="Asignación Nivel 1 residentes–adjuntos">
